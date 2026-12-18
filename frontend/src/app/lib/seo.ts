@@ -14,6 +14,12 @@ export interface SEOProps {
   noIndex?: boolean;
   structuredData?: object | object[];
   keywords?: string[];
+  /**
+   * Leave the document head untouched (e.g. while data is still loading or a
+   * request failed). Keeps the prerendered title/canonical/robots in place so
+   * crawlers that snapshot mid-load don't see a placeholder or a noindex.
+   */
+  skip?: boolean;
 }
 
 const SITE_NAME = "Dear Body";
@@ -83,8 +89,10 @@ export function useSEO({
   noIndex = false,
   structuredData,
   keywords,
+  skip = false,
 }: SEOProps) {
   useEffect(() => {
+    if (skip) return;
     const fullTitle = title ? `${title} | ${SITE_NAME}` : DEFAULT_TITLE;
     const metaDesc = description || DEFAULT_DESC;
 
@@ -147,7 +155,7 @@ export function useSEO({
       document.title = DEFAULT_TITLE;
       removeStructuredData();
     };
-  }, [title, description, canonical, ogTitle, ogDescription, ogImage, ogType, twitterTitle, twitterDescription, twitterImage, noIndex, structuredData, keywords]);
+  }, [title, description, canonical, ogTitle, ogDescription, ogImage, ogType, twitterTitle, twitterDescription, twitterImage, noIndex, structuredData, keywords, skip]);
 }
 
 // Build a canonical URL from a path

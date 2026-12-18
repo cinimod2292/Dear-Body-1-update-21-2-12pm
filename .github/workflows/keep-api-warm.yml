@@ -1,0 +1,23 @@
+name: Keep API warm
+
+# Pings the Render backend so it doesn't idle-sleep. A cold start makes the
+# storefront's product API slow enough that Google's renderer snapshots product
+# pages before they load.
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+permissions: {}
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ping backend
+        run: |
+          base="https://dear-body-1-update-21-2-12pm-w25v.onrender.com"
+          for path in /ping /api/store/products?perPage=1; do
+            curl -fsS -o /dev/null --max-time 90 -w "$path %{http_code} %{time_total}s\n" "$base$path" || echo "$path failed"
+          done

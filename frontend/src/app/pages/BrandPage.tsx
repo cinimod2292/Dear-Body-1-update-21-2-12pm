@@ -24,9 +24,11 @@ export default function BrandPage() {
   useEffect(() => {
     if (!slug) return;
     Promise.all([
-      fetch(`${API_BASE}/store/brands`).then((r) => r.json()).catch(() => null),
+      fetch(`${API_BASE}/store/brands`).then((r) => (r.ok ? r.json() : null)).catch(() => null),
       fetchStoreProducts(),
     ]).then(([brandsPayload, allProducts]) => {
+      // Brands request failed: show what we can, but don't claim the brand doesn't exist.
+      if (!brandsPayload) { setLoading(false); return; }
       const found = (brandsPayload?.data ?? []).find((b: BrandMeta) => b.slug === slug);
       if (!found) { setNotFound(true); setLoading(false); return; }
       setBrand(found);
@@ -48,7 +50,7 @@ export default function BrandPage() {
       description: brand.description || `Shop the ${brand.name} range at Dear Body.`,
       url: buildCanonical(canonicalPath),
     },
-  } : { title: "Brand", noIndex: true });
+  } : notFound ? { title: "Brand not found", noIndex: true } : { skip: true });
 
   const sortedProducts = useMemo(() => [...products].sort((a, b) => a.name.localeCompare(b.name)), [products]);
 

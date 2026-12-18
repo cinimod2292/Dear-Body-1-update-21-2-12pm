@@ -80,6 +80,9 @@ export default function ProductDetail() {
   const [product, setProduct] = useState<Product | null>(null);
   const [related, setRelated] = useState<Product[]>([]);
   const [loading, setLoading] = useState(true);
+  // True only when the API confirmed the product doesn't exist (404 / unsellable).
+  // Network errors and slow responses must not mark the page noindex.
+  const [notFound, setNotFound] = useState(false);
 
   const canonicalUrl = product ? buildCanonical(`/product/${product.slug || id}`) : "";
   const productSchema = product ? buildProductSchema(product, canonicalUrl) : null;
@@ -92,7 +95,7 @@ export default function ProductDetail() {
     ogImage: product.seoOgImage || product.galleryImages?.[0]?.url || product.image,
     keywords: [...PRIMARY_KEYWORDS, product.category, product.scent, product.brand || "Dear Body"].filter(Boolean),
     structuredData: productSchema || undefined,
-  } : { title: "Product", noIndex: true });
+  } : notFound ? { title: "Product not found", noIndex: true } : { skip: true });
 
   const [quantity, setQuantity] = useState(1);
   const [added, setAdded] = useState(false);
@@ -126,11 +129,13 @@ export default function ProductDetail() {
     let isCancelled = false;
 
     setLoading(true);
+    setNotFound(false);
     setRelated([]);
     fetchStoreProductById(id)
       .then((foundProduct) => {
         if (isCancelled) return;
         setProduct(foundProduct);
+        setNotFound(!foundProduct);
         setActiveImageIndex(0);
         // Fire analytics product view event
         if (foundProduct) {

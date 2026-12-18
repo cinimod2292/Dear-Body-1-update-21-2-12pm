@@ -44,6 +44,28 @@ async function readCsvFromRequest(request: any): Promise<string | null> {
   return text;
 }
 
+// Short-lived in-process cache for storefront product detail. The uncached
+// query takes ~1s+, which is long enough for search-engine renderers to snapshot
+// the page before the product loads. Matches the 60s browser max-age already sent.
+const PRODUCT_DETAIL_TTL_MS = 60_000;
+const PRODUCT_DETAIL_MAX_ENTRIES = 500;
+const productDetailCache = new Map<string, { expires: number; value: Promise<unknown> }>();
+
+function getCachedStorefrontProduct(productId: string) {
+  const now = Date.now();
+  const hit = productDetailCache.get(productId);
+  if (hit && hit.expires > now) return hit.value;
+  const value = getStorefrontProductById(productId);
+  // Cache the in-flight promise so concurrent requests share one query; drop failures (incl. 404s).
+  value.catch(() => productDetailCache.delete(productId));
+  if (productDetailCache.size >= PRODUCT_DETAIL_MAX_ENTRIES) {
+    const oldest = productDetailCache.keys().next().value;
+    if (oldest !== undefined) productDetailCache.delete(oldest);
+  }
+  productDetailCache.set(productId, { expires: now + PRODUCT_DETAIL_TTL_MS, value });
+  return value;
+}
+
 export async function catalogRoutes(app: FastifyInstance) {
   const storefrontCacheHeader = "public, max-age=60, s-maxage=300, stale-while-revalidate=600, stale-if-error=86400";
 
@@ -56,7 +78,7 @@ export async function catalogRoutes(app: FastifyInstance) {
 
   app.get("/store/products/:productId", async (request, reply) => {
     const { productId } = request.params as { productId: string };
-    const product = await getStorefrontProductById(productId);
+    const product = await getCachedStorefrontProduct(productId);
     reply.header("Cache-Control", storefrontCacheHeader);
     reply.header("Vary", "Accept-Encoding");
     return reply.send({ data: product });

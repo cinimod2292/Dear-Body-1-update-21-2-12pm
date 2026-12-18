@@ -67,30 +67,22 @@
 
       <!-- Favicon fallbacks (branding sets actual favicon via JS) -->
       <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🌸</text></svg>" />
-    </head>
-
-    <!-- Pre-rendered shop page content for search engine crawlers.
-         React replaces this on mount; bots see it before JavaScript runs. -->
-    <script type="application/ld+json">
-    {
-      "@context": "https://schema.org",
-      "@type": "CollectionPage",
-      "name": "Shop All Products | Dear Body",
-      "description": "Browse Dear Body's range of Eau de Parfum, fragrance mists, deodorants, hand creams, body creams and body lotions. Premium South African fragrance delivered to your door.",
-      "url": "https://mydearbody.co.za/shop",
-      "isPartOf": {
+      <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
         "@type": "WebSite",
         "name": "Dear Body",
-        "url": "https://mydearbody.co.za"
+        "url": "https://mydearbody.co.za/"
       }
-    }
-    </script>
+      </script>
+    </head>
+
     <body>
       <div id="root">
         <div style="font-family:'Montserrat',sans-serif;background:#f9fafb;min-height:100vh">
           <div style="background:linear-gradient(135deg,#ec4899 0%,#ef4444 50%,#f97316 100%);padding:80px 16px 60px;text-align:center;color:#fff">
             <a href="/" style="display:inline-block;font-size:1.75rem;font-weight:900;color:#fff;text-decoration:none;letter-spacing:-.5px;margin-bottom:24px">Dear Body</a>
-            <h1 style="font-size:2.5rem;font-weight:900;margin:0 0 12px;line-height:1.1">Shop All Products</h1>
+            <h1 style="font-size:2.5rem;font-weight:900;margin:0 0 12px;line-height:1.1">Premium South African Fragrance &amp; Body Care</h1>
             <p style="font-size:1.125rem;opacity:.85;margin:0;max-width:600px;margin-left:auto;margin-right:auto">
               Premium South African beauty &amp; fragrance — delivered to your door
             </p>
@@ -118,7 +110,7 @@
       </div>
       <noscript>
         <div style="font-family:sans-serif;max-width:800px;margin:40px auto;padding:0 16px">
-          <h1>Shop All Products — Dear Body</h1>
+          <h1>Dear Body — Premium South African Fragrance &amp; Body Care</h1>
           <p>Browse Dear Body's range of Eau de Parfum, fragrance mists, deodorants, hand creams, body creams and body lotions. Premium South African fragrance, delivered to your door.</p>
           <nav>
             <ul>

@@ -104,8 +104,8 @@ function setRoot(html, inner) {
   return `${html.slice(0, start)}<div id="root">${inner}</div>${rest}`;
 }
 
-const wrap = (body) =>
-  `<div style="font-family:'Montserrat',sans-serif;max-width:1100px;margin:0 auto;padding:24px 16px 64px;color:#111827">` +
+const wrap = (body, route) =>
+  `<div data-prerender-path="${esc(route)}" style="font-family:'Montserrat',sans-serif;max-width:1100px;margin:0 auto;padding:24px 16px 64px;color:#111827">` +
   `<nav aria-label="Main"><a href="/" style="font-weight:900;font-size:1.5rem;color:#111827;text-decoration:none">${SITE_NAME}</a> · <a href="/shop">Shop</a> · <a href="/blog">Blog</a> · <a href="/about">About</a> · <a href="/contact">Contact</a></nav>` +
   body +
   `</div>`;
@@ -158,6 +158,7 @@ function renderProduct(shell, p, all) {
       (related.length ? `<h2>More ${esc(category)}</h2>${productLinks(related, p.slug)}` : "") +
       (others.length ? `<h2>Explore the Dear Body range</h2>${productLinks(others, p.slug)}` : "") +
       `</main>`,
+    `/product/${p.slug}`,
   );
   return setRoot(setHead(shell, { title: `${p.name} | ${SITE_NAME}`, description, canonical, image, ogType: "product", jsonLd }), body);
 }
@@ -190,6 +191,7 @@ function renderArticle(shell, a, articles, products) {
         .join("")}</ul>` +
       `<h2>Shop Dear Body</h2>${productLinks(products.slice(0, 24))}` +
       `</main>`,
+    `/blog/${a.slug}`,
   );
   const jsonLd = {
     "@context": "https://schema.org",
@@ -227,7 +229,7 @@ function renderShop(shell, products) {
     url: canonical,
     isPartOf: { "@type": "WebSite", name: SITE_NAME, url: SITE_URL },
   };
-  const body = wrap(`<main><h1>Shop All Products</h1><p>${esc(description)}</p>${sections}</main>`);
+  const body = wrap(`<main><h1>Shop All Products</h1><p>${esc(description)}</p>${sections}</main>`, "/shop");
   return setRoot(setHead(shell, { title: `Shop All Products | ${SITE_NAME}`, description, canonical, jsonLd }), body);
 }
 

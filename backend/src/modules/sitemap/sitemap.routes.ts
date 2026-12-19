@@ -48,7 +48,23 @@ const STATIC_CMS_PAGES = [
 ];
 
 export async function sitemapRoutes(app: FastifyInstance) {
+  // robots.txt for the API's own host (*.onrender.com). Google applies robots.txt
+  // per host, so the storefront rules (which disallow /api/) must not be served
+  // here or Googlebot can't fetch product data and images while rendering pages.
   app.get("/robots.txt", async (_request, reply) => {
+    const prefix = env.API_PREFIX.replace(/\/$/, "");
+    const lines = [
+      "User-agent: *",
+      `Allow: ${prefix}/store/`,
+      `Allow: ${prefix}/media/`,
+      "Disallow: /",
+      "",
+    ];
+    sendRaw(reply, 200, "text/plain; charset=utf-8", "public, max-age=3600", Buffer.from(lines.join("\n"), "utf-8"));
+  });
+
+  // Storefront robots.txt, served at mydearbody.co.za/robots.txt via a Vercel rewrite.
+  app.get("/storefront-robots.txt", async (_request, reply) => {
     const base = (env.STOREFRONT_URL ?? env.PUBLIC_BASE_URL ?? "").replace(/\/$/, "");
     const lines = [
       "User-agent: *",

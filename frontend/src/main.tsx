@@ -4,6 +4,7 @@ import { API_BASE } from "./app/admin/api/client";
 import "./styles/index.css";
 import { BUILD_MARKER, logBuildMarker } from "./app/lib/build-marker";
 import { initAnalytics } from "./app/lib/analytics";
+import { capturePrerenderFallback } from "./app/lib/prerender-fallback";
 
 try {
   const apiOrigin = new URL(API_BASE).origin;
@@ -93,4 +94,6 @@ window.addEventListener("unhandledrejection", (event) => {
   });
 });
 
-createRoot(document.getElementById("root")!).render(<App />);
+const rootEl = document.getElementById("root")!;
+capturePrerenderFallback(rootEl);
+createRoot(rootEl).render(<App />);

@@ -10,6 +10,7 @@ import { Dialog, DialogContent, DialogTitle } from "../components/ui/dialog";
 import { deriveGalleryImages, type ProductDetailImage } from "../lib/product-detail-images";
 import { getGalleryMainSources, getLightboxSources, getThumbImageSources } from "../lib/product-images";
 import { useSEO, buildCanonical } from "../lib/seo";
+import { getPrerenderFallback } from "../lib/prerender-fallback";
 import { buildEnhancedProductDescription, productBenefits, PRIMARY_KEYWORDS } from "../lib/seo-content";
 import { trackViewItem, trackAddToCart } from "../lib/analytics";
 import { ProductReviews } from "../components/ProductReviews";
@@ -265,6 +266,18 @@ export default function ProductDetail() {
     BESTSELLER: "bg-pink-500",
     NEW: "bg-lime-500",
   };
+
+  // Prerendered product text (description, price, links) from the initial HTML.
+  // Shown while loading and if the request fails, so the page is never empty.
+  const prerenderedHtml = !product && !notFound && id ? getPrerenderFallback(`/product/${id}`) : null;
+  if (prerenderedHtml) {
+    return (
+      <div className="min-h-screen max-w-4xl mx-auto px-4 py-10 text-gray-800 [&_h1]:text-3xl [&_h1]:font-black [&_h1]:mb-4 [&_h2]:text-xl [&_h2]:font-bold [&_h2]:mt-8 [&_h2]:mb-3 [&_p]:mb-4 [&_a]:text-pink-600 [&_ul]:list-disc [&_ul]:pl-6 [&_img]:rounded-2xl [&_img]:my-4">
+        {loading && <p className="text-sm text-gray-400 mb-4">Loading product…</p>}
+        <div dangerouslySetInnerHTML={{ __html: prerenderedHtml }} />
+      </div>
+    );
+  }
 
   if (loading) {
     return (

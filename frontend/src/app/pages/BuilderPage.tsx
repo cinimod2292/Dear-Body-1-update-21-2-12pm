@@ -34,7 +34,7 @@ const PAGE_TITLES: Record<string, string> = {
 const PAGE_DESCRIPTIONS: Record<string, string> = {
   "/about": "Learn about Dear Body — our story, our values and our commitment to premium South African beauty and fragrance.",
   "/contact": "Get in touch with the Dear Body team. We're here to help with orders, product questions and more.",
-  "/returns": "Read Dear Body's hassle-free 30-day return policy. Customer satisfaction is our top priority.",
+  "/returns": "Read Dear Body's returns policy: 30-day returns on unopened items, with return shipping paid by the buyer.",
   "/faq": "Find answers to frequently asked questions about Dear Body products, delivery, returns and more.",
   "/delivery": "Learn about Dear Body's delivery options, timelines and shipping rates across South Africa.",
 };

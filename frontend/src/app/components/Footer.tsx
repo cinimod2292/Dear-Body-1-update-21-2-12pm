@@ -75,7 +75,7 @@ export function Footer() {
             {[
               { icon: Shield, title: "Secure Checkout", sub: "SSL encrypted payments" },
               { icon: Truck, title: "Fast Delivery", sub: "Nationwide South Africa" },
-              { icon: RotateCcw, title: "30-Day Returns", sub: "Hassle-free policy" },
+              { icon: RotateCcw, title: "30-Day Returns", sub: "Unopened items" },
               { icon: MessageCircle, title: "SA Support", sub: "Real people, fast replies" },
             ].map((t) => (
               <div key={t.title} className="flex flex-col items-center gap-2 py-2">

@@ -17,9 +17,11 @@ import { ProductReviews } from "../components/ProductReviews";
 import { ProductFaqSection } from "../components/ProductFaqSection";
 import { resolveProductDetailTabs } from "../lib/product-detail-tabs";
 import { fetchCmsBootstrap } from "../lib/cms";
+import { API_BASE } from "../lib/api";
+import { buildReturnPolicy, buildShippingDetails, getPudoPrices, RETURN_WINDOW_DAYS, type PudoShippingOptions } from "../lib/offer-policies";
 import { WhatsAppCtaSection } from "../builder/sections/WhatsAppCtaSection";
 
-function buildProductSchema(product: Product, canonicalUrl: string) {
+function buildProductSchema(product: Product, canonicalUrl: string, shippingOptions: PudoShippingOptions) {
   const firstImage = product.galleryImages?.[0]?.url || product.image;
   const productSchema: any = {
     "@type": "Product",
@@ -43,6 +45,8 @@ function buildProductSchema(product: Product, canonicalUrl: string) {
         : "https://schema.org/OutOfStock",
       url: canonicalUrl,
       seller: { "@type": "Organization", name: "Dear Body" },
+      shippingDetails: buildShippingDetails(shippingOptions),
+      hasMerchantReturnPolicy: buildReturnPolicy(buildCanonical("/returns")),
     },
   };
 
@@ -85,8 +89,11 @@ export default function ProductDetail() {
   // Network errors and slow responses must not mark the page noindex.
   const [notFound, setNotFound] = useState(false);
 
+  const [shippingOptions, setShippingOptions] = useState<PudoShippingOptions>(null);
+  const lowestShippingPrice = getPudoPrices(shippingOptions)[0];
+
   const canonicalUrl = product ? buildCanonical(`/product/${product.slug || id}`) : "";
-  const productSchema = product ? buildProductSchema(product, canonicalUrl) : null;
+  const productSchema = product ? buildProductSchema(product, canonicalUrl, shippingOptions) : null;
 
   useSEO(product ? {
     title: product.seoTitle || product.name,
@@ -106,6 +113,22 @@ export default function ProductDetail() {
   const [renderRelatedSection, setRenderRelatedSection] = useState(false);
   const [relatedAnchor, setRelatedAnchor] = useState<HTMLDivElement | null>(null);
   const [whatsappNumber, setWhatsappNumber] = useState("");
+
+  // Same endpoint checkout uses, priced for a single item.
+  useEffect(() => {
+    let isCancelled = false;
+
+    fetch(`${API_BASE}/store/pudo/shipping-options?itemCount=1`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((payload) => {
+        if (!isCancelled) setShippingOptions(payload?.data ?? null);
+      })
+      .catch(() => undefined);
+
+    return () => {
+      isCancelled = true;
+    };
+  }, []);
 
   useEffect(() => {
     let isCancelled = false;
@@ -509,8 +532,8 @@ export default function ProductDetail() {
             {/* Trust Badges */}
             <div className="grid grid-cols-3 gap-3 py-4 border-t border-b border-gray-100">
               {[
-                { icon: Truck, label: "Free Shipping", sub: "Orders R50+" },
-                { icon: RotateCcw, label: "30-Day Returns", sub: "Hassle-free" },
+                { icon: Truck, label: "PUDO Delivery", sub: lowestShippingPrice ? `From ${formatRand(lowestShippingPrice)}` : "Fee shown at checkout" },
+                { icon: RotateCcw, label: `${RETURN_WINDOW_DAYS}-Day Returns`, sub: "Unopened items" },
                 { icon: Shield, label: "Secure Payment", sub: "100% Protected" },
               ].map(b => (
                 <div key={b.label} className="flex flex-col items-center text-center gap-1">

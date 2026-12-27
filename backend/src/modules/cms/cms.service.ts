@@ -77,7 +77,7 @@ const defaultSiteConfig = {
     ],
   },
   header: {
-    announcementText: "FREE SHIPPING on orders over R50",
+    announcementText: "Nationwide PUDO delivery across South Africa",
     logoUrl: "",
     logo2xUrl: "",
     logoMediaAssetId: "",

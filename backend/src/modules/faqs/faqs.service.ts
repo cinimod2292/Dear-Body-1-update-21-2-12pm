@@ -77,8 +77,8 @@ export async function seedDefaultFaqs() {
     { question: "Is it cruelty-free?", answer: "Yes — Dear Body is proudly cruelty-free. We never test on animals and work exclusively with suppliers who share our commitment to ethical beauty.", position: 2 },
     { question: "Is it suitable as a gift?", answer: "Absolutely! Our products come in beautiful packaging making them perfect for birthdays, anniversaries, or any celebration. We also offer gift wrapping at checkout.", position: 3 },
     { question: "How should it be stored?", answer: "Store in a cool, dry place away from direct sunlight and heat. Keep the cap tightly closed when not in use. Proper storage ensures the fragrance and formula stay fresh for up to 24 months.", position: 4 },
-    { question: "What are the delivery options?", answer: "We offer fast nationwide delivery across South Africa. Standard delivery typically takes 3–5 business days. Express options are available at checkout. Free delivery on qualifying orders.", position: 5 },
-    { question: "What is your return policy?", answer: "We offer a 30-day hassle-free return policy. If you are not completely satisfied with your purchase, contact our support team and we will arrange a return or exchange.", position: 6 },
+    { question: "What are the delivery options?", answer: "We deliver across South Africa with PUDO. Orders are typically processed within 1–2 business days and delivered 2–7 business days after dispatch, depending on your area. Delivery fees are shown at checkout.", position: 5 },
+    { question: "What is your return policy?", answer: "Unopened items with seals intact can be returned within 30 days. The buyer pays the return shipping cost. Report damaged, defective or incorrect items within 7 days of delivery.", position: 6 },
   ];
 
   await prisma.productFaq.createMany({ data: defaults.map((d) => ({ ...d, isGlobal: true, isPublished: true })) });

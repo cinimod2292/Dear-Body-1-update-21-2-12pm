@@ -1,6 +1,7 @@
 import { FastifyInstance } from "fastify";
 import { prisma } from "../../lib/prisma.js";
 import { env } from "../../config/env.js";
+import { isRemoteImportStorageKey, resolvePublicUrlForStorageKey, resolveUploadConfig } from "../media/upload.service.js";
 
 const SITEMAP_TTL_SECONDS = 3600;
 
@@ -11,6 +12,10 @@ function xmlEscape(str: string): string {
     .replace(/>/g, "&gt;")
     .replace(/"/g, "&quot;")
     .replace(/'/g, "&apos;");
+}
+
+function plainText(html?: string | null): string {
+  return (html ?? "").replace(/<[^>]*>/g, " ").replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/\s+/g, " ").trim().slice(0, 5000);
 }
 
 function urlEntry(loc: string, lastmod?: Date, priority = "0.5", changefreq?: string): string {
@@ -229,19 +234,26 @@ export async function sitemapRoutes(app: FastifyInstance) {
         brand: { select: { name: true } },
         category: { select: { name: true } },
         seoMetadata: { select: { title: true, description: true } },
-        galleries: { take: 1, orderBy: { position: "asc" }, include: { mediaAsset: { select: { publicUrl: true } } } },
+        galleries: { take: 1, orderBy: { position: "asc" }, include: { mediaAsset: { select: { publicUrl: true, storageKey: true } } } },
       },
     });
+
+    // Stored publicUrl values can point at a previous API host, so rebuild the
+    // image URL from the storage key the same way the storefront does.
+    const uploadConfig = await resolveUploadConfig();
 
     const items = feedProducts
       .filter((p) => p.variants.length > 0)
       .map((p) => {
         const variant = p.variants[0];
         const price = Number(variant.salePrice ?? variant.price).toFixed(2);
-        const imageUrl = p.galleries[0]?.mediaAsset?.publicUrl ?? "";
+        const media = p.galleries[0]?.mediaAsset;
+        const imageUrl = media?.storageKey && !isRemoteImportStorageKey(media.storageKey)
+          ? resolvePublicUrlForStorageKey(media.storageKey, uploadConfig)
+          : media?.publicUrl ?? "";
         const productUrl = base ? `${base}/product/${xmlEscape(p.slug)}` : "";
         const title = xmlEscape(p.seoMetadata?.title || p.name);
-        const description = xmlEscape(p.seoMetadata?.description || p.name);
+        const description = xmlEscape(plainText(p.description) || p.seoMetadata?.description || p.name);
         const brand = xmlEscape(p.brand?.name || "Dear Body");
         const category = xmlEscape(p.category?.name || "Beauty");
         const onHand = variant.inventoryLevel?.quantityOnHand ?? 0;

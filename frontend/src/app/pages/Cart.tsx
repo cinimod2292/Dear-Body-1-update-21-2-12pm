@@ -6,7 +6,7 @@ import { useCustomerAuth } from "../context/CustomerAuthContext";
 import { formatRand } from "../lib/currency";
 import { API_BASE } from "../admin/api/client";
 import { useSEO } from "../lib/seo";
-import { trackBeginCheckout } from "../lib/analytics";
+import { trackAddToCart, trackBeginCheckout, trackRemoveFromCart, trackViewCart } from "../lib/analytics";
 
 type Quote = {
   subtotalAmount: number;
@@ -51,6 +51,9 @@ export default function Cart() {
 
   useEffect(() => {
     document.title = "Cart — Dear Body";
+    if (cartItems.length) trackViewCart(cartItems);
+    // Once per visit to the cart, not on every quantity change.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
   useEffect(() => {
@@ -162,14 +165,14 @@ export default function Cart() {
                     {/* Quantity */}
                     <div className="flex items-center border border-gray-200 rounded-full overflow-hidden">
                       <button
-                        onClick={() => updateQuantity(product.id, quantity - 1)}
+                        onClick={() => { updateQuantity(product.id, quantity - 1); trackRemoveFromCart(product, 1); }}
                         className="w-9 h-9 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
                       >
                         <Minus size={14} />
                       </button>
                       <span className="w-8 text-center font-bold text-gray-900 text-sm">{quantity}</span>
                       <button
-                        onClick={() => updateQuantity(product.id, quantity + 1)}
+                        onClick={() => { updateQuantity(product.id, quantity + 1); trackAddToCart(product, 1); }}
                         className="w-9 h-9 flex items-center justify-center text-gray-500 hover:bg-gray-50 transition-colors"
                       >
                         <Plus size={14} />
@@ -182,7 +185,7 @@ export default function Cart() {
                         {formatRand(product.price * quantity)}
                       </span>
                       <button
-                        onClick={() => removeFromCart(product.id)}
+                        onClick={() => { removeFromCart(product.id); trackRemoveFromCart(product, quantity); }}
                         className="w-9 h-9 rounded-full flex items-center justify-center text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all"
                       >
                         <Trash2 size={15} />
@@ -257,7 +260,7 @@ export default function Cart() {
 
               <button
                 onClick={() => {
-                  trackBeginCheckout({ total: cartTotal, itemCount: cartCount, currency: "ZAR" });
+                  trackBeginCheckout(cartItems);
                   navigate(customer || guestCheckoutEnabled ? "/checkout" : `/account/login?next=${encodeURIComponent("/checkout")}`);
                 }}
                 disabled={!canProceedToCheckout}

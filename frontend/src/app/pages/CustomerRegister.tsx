@@ -1,3 +1,4 @@
+import { trackSignUp } from "../lib/analytics";
 import { FormEvent, useEffect, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { useCustomerAuth } from "../context/CustomerAuthContext";
@@ -25,6 +26,7 @@ export default function CustomerRegister() {
     setLoading(true);
     try {
       await register(form);
+      trackSignUp();
       navigate(next);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Registration failed. Please try again.");

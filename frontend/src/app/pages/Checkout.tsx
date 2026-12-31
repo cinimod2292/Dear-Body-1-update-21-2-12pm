@@ -1,3 +1,4 @@
+import { rememberPendingPurchase, trackAddPaymentInfo, trackAddShippingInfo, trackPurchase } from "../lib/analytics";
 import { FormEvent, useCallback, useEffect, useMemo, useState } from "react";
 import { Link, useNavigate, useSearchParams } from "react-router";
 import { Check, Lock, ArrowLeft, Truck, Tag } from "lucide-react";
@@ -210,7 +211,8 @@ export default function Checkout() {
       })
       .catch(() => undefined);
   }, []);
-  const finalizeSuccessfulCheckout = useCallback((_orderId: string, _source: "initial_load" | "poll") => {
+  const finalizeSuccessfulCheckout = useCallback((orderId: string, _source: "initial_load" | "poll") => {
+    trackPurchase(orderId);
     setProcessingPayment(false);
     setOrderPlaced(true);
     clearCart("checkout_success");
@@ -559,6 +561,7 @@ export default function Checkout() {
       if (!canProceedToPayment) {
         throw new Error("Please select a shipping method to continue.");
       }
+      trackAddPaymentInfo(cartItems, selectedGateway || "unknown");
 
       const resolveRes = await fetch(`${API_BASE}/store/checkout/resolve-items`, {
         method: "POST",
@@ -638,6 +641,16 @@ export default function Checkout() {
       const order = checkoutPayload?.data?.order;
       const payment = checkoutPayload?.data?.payment;
       if (!order?.id) throw new Error("Order creation failed");
+      rememberPendingPurchase({
+        orderId: order.id,
+        orderNumber: order.orderNumber,
+        total: Number(order.totalAmount ?? total),
+        shipping: Number(order.shippingAmount ?? (isPudo ? pudoPrice : shipping) ?? 0),
+        tax: Number(order.taxAmount ?? taxForDisplay),
+        coupon: appliedPromoCode || undefined,
+        lines: cartItems,
+      });
+      if (order.paymentStatus === "PAID") trackPurchase(order.id);
       const finalReturnUrl = `${window.location.origin}/checkout?orderId=${order.id}`;
       if (payment && !payment.checkoutUrl) {
         const retryRes = await fetch(`${API_BASE}/store/orders/${order.id}/payments/initiate`, {
@@ -1117,6 +1130,7 @@ export default function Checkout() {
                         return;
                       }
                       setShippingStepError(null);
+                      trackAddShippingInfo(cartItems, deliveryType);
                       setStep("payment");
                     }}
                     className="flex-1 py-4 bg-gradient-to-r from-pink-500 to-orange-500 text-white rounded-full font-bold hover:opacity-90 transition-opacity"

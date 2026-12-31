@@ -1,3 +1,4 @@
+import { trackAddToCart } from "../lib/analytics";
 import { useEffect, useRef, useState } from "react";
 import { Link } from "react-router";
 import { ShoppingBag, Heart, Star } from "lucide-react";
@@ -49,6 +50,7 @@ export function ProductCard({ product, prioritizeImage = false }: ProductCardPro
     e.stopPropagation();
     if (!purchasable) return;
     addToCart(product);
+    trackAddToCart(product, 1);
     setAdded(true);
     setTimeout(() => setAdded(false), 1500);
   };

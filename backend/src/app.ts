@@ -38,6 +38,7 @@ import { builderRoutes } from "./modules/builder/builder.routes.js";
 import { sitemapRoutes } from "./modules/sitemap/sitemap.routes.js";
 import { analyticsRoutes } from "./modules/analytics/analytics.routes.js";
 import { reviewsRoutes } from "./modules/reviews/reviews.routes.js";
+import { processReviewRequests } from "./modules/reviews/review-request.service.js";
 import { faqsRoutes } from "./modules/faqs/faqs.routes.js";
 import { blogRoutes } from "./modules/blog/blog.routes.js";
 import { processAbandonedCarts } from "./modules/ops/ops.service.js";
@@ -281,6 +282,14 @@ export async function buildApp() {
     });
   }, 30 * 60_000);
   pudoTrackingInterval.unref();
+
+  // Ask customers for a review a few days after delivery
+  const reviewRequestInterval = setInterval(() => {
+    processReviewRequests().catch((error) => {
+      app.log.warn({ err: error }, "Review request processor failed");
+    });
+  }, 60 * 60_000);
+  reviewRequestInterval.unref();
 
   // Keep the Xero access token alive every 15 minutes so the integration stays
   // connected without manual re-authorisation (access tokens expire after ~30 min).

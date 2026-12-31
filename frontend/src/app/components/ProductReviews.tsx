@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Star, ThumbsUp, CheckCircle2, AlertCircle } from "lucide-react";
 import { API_BASE } from "../admin/api/client";
 
@@ -79,6 +79,7 @@ export function ProductReviews({ productId, productName, initialRating = 0, init
   const [submitting, setSubmitting] = useState(false);
   const [submitted, setSubmitted] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const sectionRef = useRef<HTMLElement | null>(null);
 
   const [form, setForm] = useState({
     reviewerName: "",
@@ -96,6 +97,13 @@ export function ProductReviews({ productId, productName, initialRating = 0, init
         if (payload?.data) setData(payload.data);
       })
       .finally(() => setLoading(false));
+  }, [productId]);
+
+  // Review request emails link to /product/:slug#reviews — open the form straight away.
+  useEffect(() => {
+    if (window.location.hash !== "#reviews") return;
+    setShowForm(true);
+    sectionRef.current?.scrollIntoView({ block: "start" });
   }, [productId]);
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -137,7 +145,7 @@ export function ProductReviews({ productId, productName, initialRating = 0, init
   const displayCount = agg?.totalReviews ?? initialCount;
 
   return (
-    <section className="mt-16 border-t border-gray-100 pt-12" aria-label="Customer reviews">
+    <section ref={sectionRef} id="reviews" className="mt-16 scroll-mt-24 border-t border-gray-100 pt-12" aria-label="Customer reviews">
       <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 mb-8">
         <div>
           <h2 className="text-2xl font-black text-gray-900 mb-1">Customer Reviews</h2>

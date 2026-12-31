@@ -163,6 +163,18 @@ export const DEFAULT_EMAIL_TEMPLATES: DefaultTemplate[] = [
     placeholderKeys: ["orderNumber", "companyName", "siteUrl", "supportEmail"],
   },
   {
+    key: "review_request",
+    name: "Review Request",
+    category: "ORDER",
+    subject: "How was your {{companyName}} order?",
+    htmlBody: brandedEmailShell({
+      preheader: "Tell other shoppers what you honestly think",
+      title: "How was your order?",
+      body: "Hi {{firstName}},<br/><br/>Your order <strong>#{{orderNumber}}</strong> was delivered a few days ago. Good or bad, your honest review helps other shoppers choose.<br/><br/>{{reviewLinks}}<br/>Something wrong with your order? Email us at {{supportEmail}} and we'll help.<br/><br/>This is the only review request we'll send for this order.",
+    }),
+    placeholderKeys: ["firstName", "orderNumber", "reviewLinks", "companyName", "supportEmail", "siteUrl"],
+  },
+  {
     key: "password_reset",
     name: "Password Reset",
     category: "SECURITY",

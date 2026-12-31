@@ -1,3 +1,4 @@
+import { trackSearch } from "../lib/analytics";
 import { useEffect, useState } from "react";
 import { Link, useNavigate } from "react-router";
 import { ChevronDown, ShoppingBag, Search, Menu, X, Heart, User } from "lucide-react";
@@ -51,6 +52,7 @@ export function Navbar() {
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
     if (searchQuery.trim()) {
+      trackSearch(searchQuery.trim());
       navigate(`/shop?search=${encodeURIComponent(searchQuery.trim())}`);
       setSearchOpen(false);
       setSearchQuery("");

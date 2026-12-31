@@ -1,3 +1,4 @@
+import { trackContactLead } from "../../lib/analytics";
 import { useState } from "react";
 import { ArrowRight, CheckCircle2, Loader2 } from "lucide-react";
 import { API_BASE } from "../../lib/api";
@@ -53,6 +54,7 @@ export function ContactFormSection(props: ContactFormProps) {
         return;
       }
       setSubmitted(true);
+      trackContactLead();
     } catch {
       setError("Network error. Please check your connection and try again.");
     } finally {

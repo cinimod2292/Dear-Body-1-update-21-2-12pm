@@ -165,14 +165,7 @@ export default function ProductDetail() {
         setActiveImageIndex(0);
         // Fire analytics product view event
         if (foundProduct) {
-          trackViewItem({
-            id: foundProduct.id,
-            name: foundProduct.name,
-            price: foundProduct.price,
-            brand: foundProduct.brand,
-            category: foundProduct.category,
-            currency: "ZAR",
-          });
+          trackViewItem(foundProduct);
         }
         setLightboxOpen(false);
         setLoading(false);
@@ -210,21 +203,14 @@ export default function ProductDetail() {
     addToCart(currentProduct, quantity);
     setAdded(true);
     setTimeout(() => setAdded(false), 2000);
-    trackAddToCart({
-      id: currentProduct.id,
-      name: currentProduct.name,
-      price: currentProduct.price,
-      quantity,
-      brand: currentProduct.brand,
-      category: currentProduct.category,
-      currency: "ZAR",
-    });
+    trackAddToCart(currentProduct, quantity);
   };
 
   const handleBuyNow = () => {
     const currentProduct = product;
     if (!currentProduct?.variantId || !currentProduct.inStock) return;
     addToCart(currentProduct, quantity);
+    trackAddToCart(currentProduct, quantity);
     navigate("/cart");
   };
 

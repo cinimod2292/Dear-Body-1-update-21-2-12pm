@@ -54,7 +54,7 @@ async function buildRenderData(sampleData: Record<string, unknown>): Promise<Rec
   return data;
 }
 
-const SYSTEM_TEMPLATES_VERSION = "v5-warehouse-collection-ready";
+const SYSTEM_TEMPLATES_VERSION = "v6-review-request";
 let systemTemplatesSynced = false;
 
 export async function initEmailTemplates(): Promise<void> {

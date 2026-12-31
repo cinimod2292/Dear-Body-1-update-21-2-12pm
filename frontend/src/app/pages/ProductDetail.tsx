@@ -19,6 +19,7 @@ import { resolveProductDetailTabs } from "../lib/product-detail-tabs";
 import { fetchCmsBootstrap } from "../lib/cms";
 import { API_BASE } from "../lib/api";
 import { buildReturnPolicy, buildShippingDetails, getPudoPrices, RETURN_WINDOW_DAYS, type PudoShippingOptions } from "../lib/offer-policies";
+import { buildReviewSchema } from "../lib/review-schema";
 import { WhatsAppCtaSection } from "../builder/sections/WhatsAppCtaSection";
 
 function buildProductSchema(product: Product, canonicalUrl: string, shippingOptions: PudoShippingOptions) {
@@ -58,6 +59,7 @@ function buildProductSchema(product: Product, canonicalUrl: string, shippingOpti
       bestRating: "5",
       worstRating: "1",
     };
+    productSchema.review = buildReviewSchema(product.topReviews);
   }
 
   const breadcrumb = {

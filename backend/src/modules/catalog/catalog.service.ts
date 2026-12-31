@@ -1293,12 +1293,20 @@ export async function getStorefrontProductById(productId: string) {
     _avg: { rating: true },
     _count: { id: true },
   });
+  // Same order as the on-page review list, so marked-up reviews are always visible to shoppers.
+  const topReviews = await prisma.productReview.findMany({
+    where: { productId: product.id, status: "APPROVED" },
+    orderBy: [{ helpfulCount: "desc" }, { createdAt: "desc" }],
+    take: 5,
+    select: { reviewerName: true, rating: true, title: true, body: true, createdAt: true },
+  });
   const resolved = withResolvedProductMediaUrls(product, (storageKey) => resolvePublicUrlForStorageKey(storageKey, cfg));
   return {
     ...resolved,
     reviewSummary: {
       averageRating: reviewAggregate._avg.rating ?? 0,
       totalReviews: reviewAggregate._count.id,
+      topReviews,
     },
   };
 }

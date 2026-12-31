@@ -15,6 +15,7 @@ const NAV_ITEMS: NavItem[] = [
   { to: "/admin/products", label: "Products", permission: "catalog:read" },
   { to: "/admin/catalog-setup", label: "Catalog Setup", permission: "catalog:read" },
   { to: "/admin/customers", label: "Customers", permission: "crm:read" },
+  { to: "/admin/reviews", label: "Reviews", permission: "crm:read" },
   { to: "/admin/orders", label: "Orders", permission: "orders:read" },
   { to: "/admin/warehouse", label: "Warehouse", permission: "warehouse:read" },
   { to: "/admin/fulfillment/collection-schedule", label: "Collection Schedule", permission: "warehouse:read", excludedRoles: ["PICKER_PACKER"] },

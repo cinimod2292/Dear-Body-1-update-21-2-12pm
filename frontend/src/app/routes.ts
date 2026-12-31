@@ -52,6 +52,7 @@ const AdminWarehouseDashboard = lazy(() => import("./admin/pages/AdminWarehouseD
 const AdminPickOrder = lazy(() => import("./admin/pages/AdminPickOrder"));
 const AdminCollectionSchedule = lazy(() => import("./admin/pages/AdminCollectionSchedule"));
 const AdminAnalytics = lazy(() => import("./admin/pages/AdminAnalytics"));
+const AdminReviews = lazy(() => import("./admin/pages/AdminReviews"));
 const AdminBlog = lazy(() => import("./admin/pages/AdminBlog"));
 
 export const router = createBrowserRouter([
@@ -154,6 +155,7 @@ export const router = createBrowserRouter([
           { path: "fulfillment/collection-schedule", Component: AdminCollectionSchedule },
           { path: "analytics", Component: AdminAnalytics },
           { path: "blog", Component: AdminBlog },
+          { path: "reviews", Component: AdminReviews },
         ],
       },
     ],

@@ -151,8 +151,10 @@ export async function adminModerateReview(reviewId: string, status: "APPROVED" |
     where: { id: reviewId },
     data: {
       status,
-      adminReply: adminReply?.trim() || null,
-      adminRepliedAt: adminReply ? new Date() : null,
+      // Leave any existing reply alone when the caller doesn't send one.
+      ...(adminReply === undefined
+        ? {}
+        : { adminReply: adminReply.trim() || null, adminRepliedAt: adminReply.trim() ? new Date() : null }),
     },
   });
 }

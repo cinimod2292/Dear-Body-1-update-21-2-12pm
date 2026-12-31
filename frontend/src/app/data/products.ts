@@ -1,3 +1,4 @@
+import type { SchemaReview } from "../lib/review-schema";
 import { API_BASE } from "../admin/api/client";
 import { mapGallerySurfaceImages, mapProductCardImageFields, normalizeProductImages } from "../lib/product-images";
 
@@ -42,6 +43,7 @@ export interface Product {
   size: string;
   rating: number;
   reviews: number;
+  topReviews?: SchemaReview[];
   badge?: string;
   inStock: boolean;
   scent?: string;
@@ -85,6 +87,7 @@ type StorefrontProductApi = {
   reviewSummary?: {
     averageRating: number;
     totalReviews: number;
+    topReviews?: SchemaReview[];
   } | null;
 };
 
@@ -198,6 +201,7 @@ function toProduct(api: StorefrontProductApi, index: number): Product {
     size: tagDetails?.size ?? "",
     rating: api.reviewSummary?.averageRating ?? 0,
     reviews: api.reviewSummary?.totalReviews ?? 0,
+    topReviews: api.reviewSummary?.topReviews,
     badge: api.featured ? "BESTSELLER" : undefined,
     inStock: (primaryVariant?.inventoryLevel?.quantityOnHand ?? 0) > 0,
     scent: tagDetails?.scent,

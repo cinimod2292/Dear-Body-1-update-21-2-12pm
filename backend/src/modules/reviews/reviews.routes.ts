@@ -53,7 +53,7 @@ export async function reviewsRoutes(app: FastifyInstance) {
 
   // Admin: list all reviews (pending moderation etc.)
   app.get("/admin/reviews", {
-    preHandler: [app.verifyAdmin],
+    preHandler: [app.verifyAdmin, app.requirePermission("crm:read")],
   }, async (request, reply) => {
     const { status, productId, page, perPage } = request.query as Record<string, string>;
     const result = await adminListReviews({
@@ -67,7 +67,7 @@ export async function reviewsRoutes(app: FastifyInstance) {
 
   // Admin: moderate a review
   app.patch("/admin/reviews/:reviewId", {
-    preHandler: [app.verifyAdmin],
+    preHandler: [app.verifyAdmin, app.requirePermission("crm:write")],
   }, async (request, reply) => {
     const { reviewId } = request.params as { reviewId: string };
     const { status, adminReply } = request.body as { status: "APPROVED" | "REJECTED"; adminReply?: string };
